@@ -1,7 +1,5 @@
 # Sudoku SAT Solver
 
-A SAT-based solver for 9×9 and 16×16 Sudoku puzzles using CNF encoding and Z3.
-
 ## Overview
 
 This project converts Sudoku puzzles to CNF clauses, solves them using Z3, and decodes the solution back to a grid. It also checks solution uniqueness.
@@ -9,13 +7,13 @@ This project converts Sudoku puzzles to CNF clauses, solves them using Z3, and d
 ## Files
 
 ### Core Implementation
-- **`sudoku2cnf.ml`** — Encodes Sudoku puzzle to DIMACS CNF format
-- **`model2grid.ml`** — Decodes Z3 SAT model back to Sudoku grid
-- **`multichecker.ml`** — Checks solution uniqueness by adding negated solution clause
+- **`sudoku2cnf.ml`** : Encodes Sudoku puzzle to DIMACS CNF format
+- **`model2grid.ml`** : Decodes Z3 SAT model back to Sudoku grid
+- **`multichecker.ml`** : Checks solution uniqueness by adding negated solution clause
 
 ### Provided
-- **`check_sudoku.ml`** — Validates Sudoku solution (provided by course staff)
-- **`input.txt`** — Input puzzle file
+- **`check_sudoku.ml`** : Validates Sudoku solution (provided by course staff)
+- **`input.txt`** : Input puzzle file
 
 ## Input Format
 
@@ -43,14 +41,19 @@ Variables: `X[i,j,k]` = cell `(i,j)` contains value `k`
 - Variable number: `n² × i + n × j + k`
 
 ### Constraints
-1. **Cell**: Each cell has exactly one value
-   - At least one: `(X[i,j,1] ∨ ... ∨ X[i,j,n])`
-   - At most one: `(¬X[i,j,k1] ∨ ¬X[i,j,k2])` for all pairs
+1. **Cell**: 
+   - If cell `(i,j)` is given to be `k`
+      - `X[i,j,k] = 1`
+      - ∀ `x ≠ k`: `X[i,j,x] = 0`
+   - else each cell has exactly one value
+      - At least one: `(X[i,j,1] ∨ ... ∨ X[i,j,n])`
+      - At most one: `(¬X[i,j,k1] ∨ ¬X[i,j,k2])` ∀ pairs
 
 2. **Row**: Each value appears exactly once per row
 3. **Column**: Each value appears exactly once per column  
 4. **Block**: Each value appears exactly once per √n × √n block
 
+**Note**: For point 2,3,4, either of **At most one / Atleast one** condition is redundant (proof using **Pigeonhole Principle**). Still, both have been included becuase Z3 solver is faster with more number of clauses
 
 ## How to Use
 
@@ -79,7 +82,9 @@ make clean        # Remove all generated files
 
 ## Pipeline Stages
 ```
-input.txt → sudoku2cnf → clauses.cnf → z3 → sat_out.txt → model2grid → output.txt → extra_clause.cnf → z3 → multichecker → check_sudoku (validation)
+input.txt → sudoku2cnf → clauses.cnf → z3 → sat_out.txt → 
+model2grid → output.txt → extra_clause.cnf → z3 → 
+multichecker → check_sudoku (validation)
 ```
 
 ## Output
@@ -104,7 +109,7 @@ After finding a solution, the pipeline:
 
 ## Timeout
 
-The full pipeline has a 10-second timeout via `make run`.
+The full pipeline has a 10s timeout via `make run`.
 
 ## Edge Cases
 
